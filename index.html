@@ -30,6 +30,12 @@
     @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
     @keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
 
+    /* "Disable animations" setting: switches off every animation and transition */
+    html.no-anim *, html.no-anim *::before, html.no-anim *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
     /* --- NAVBAR --- */
     .navbar {
       display:flex; align-items:center;
@@ -72,13 +78,13 @@
       vertical-align: middle;
     }
 
-    /* --- SETTINGS PANEL (view mode only) --- */
+    /* --- SETTINGS PANEL --- */
     .settings-panel {
       position:fixed; top:60px; right:20px;
       background:#1a1a1a; border:1px solid var(--accent);
       border-radius:8px; padding:1rem; display:none;
       z-index:20001;
-      min-width:260px;
+      min-width:320px;
       transform-origin: top right;
     }
     .settings-panel[aria-hidden="false"] {
@@ -87,18 +93,36 @@
     }
 
     .control-row { display:flex; align-items:center; gap:0.75rem; }
-    .control-label { min-width:90px; font-size:.88rem; color:#ddd; }
+    .control-row + .control-row { margin-top:.75rem; }
+    .control-label { min-width:140px; font-size:.88rem; color:#ddd; }
 
     .radio-group { display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center; }
     .radio-group label {
       padding:.35rem .75rem; border-radius:8px; font-size:.85rem; cursor:pointer;
-      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+      background:rgba(255,255,255,0.05); border:1px solid var(--accent);
       display:inline-flex; align-items:center; justify-content:center;
       transition:border-color .2s;
     }
-    .radio-group label:hover { border-color:var(--accent); }
+    .radio-group label:hover { border-color:#fff; }
     input[type="radio"] { display:none; }
     input[type="radio"]:checked + label { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+    .switch {
+      flex-shrink:0;
+      width:44px; height:22px;
+      background:rgba(255,255,255,0.06);
+      border:1px solid var(--accent);
+      border-radius:12px; position:relative; cursor:pointer;
+      transition:background .15s ease;
+    }
+    .switch .knob {
+      position:absolute; top:2px; left:2px; width:16px; height:16px;
+      background:#fff; border-radius:50%;
+      transition:left .15s ease;
+    }
+    .switch.on { background:var(--accent); }
+    .switch.on .knob { left:24px; }
+    .switch:focus-visible { outline:2px solid #fff; outline-offset:2px; }
 
     /* --- TILES --- */
     .game-grid {
@@ -143,20 +167,21 @@
 
     .game-tile {
       position:relative; background:rgba(255,255,255,0.05);
-      border:1px solid rgba(255,255,255,0.1); border-radius:16px;
+      border:1px solid var(--accent); border-radius:16px;
       overflow:hidden; backdrop-filter:blur(6px);
       animation:fadeInUp .6s ease;
-      cursor:pointer; transition:transform .3s, border-color .3s;
+      cursor:pointer; transition:border-color .3s;
       display:flex; flex-direction:column;
     }
-    .game-tile:hover {
-      transform:translateY(-6px);
-      border-color:var(--accent);
-    }
+    .game-tile:hover { border-color:#fff; }
     .game-image { width:100%; aspect-ratio:16/9; object-fit:cover; flex-shrink:0; }
     .game-content { padding:1rem; flex:1; }
     .game-title { font-size:1.3rem; color:var(--accent); margin-bottom:.25rem; }
     .game-info { font-size:.9rem; color:#ccc; margin-bottom:.5rem; }
+
+    /* Text-only mode: the image and description are not shown, but their space is kept
+       so every tile stays exactly the same size (the series popup covers the whole tile). */
+    .game-tile.text-only .game-info { visibility:hidden; }
 
     /* --- SERIES MENU (same look as the tiles) --- */
     .series-menu {
@@ -197,21 +222,21 @@
       display:flex; align-items:center; justify-content:space-between; gap:.5rem;
       padding:.6rem .8rem;
       background:rgba(255,255,255,0.05);
-      border:1px solid rgba(255,255,255,0.1);
+      border:1px solid var(--accent);
       border-radius:10px;
       color:#eee; font-size:.95rem;
       cursor:pointer;
-      transition:transform .2s, border-color .2s;
+      transition:border-color .2s;
     }
     .series-menu .item::after { content:'›'; color:#888; font-size:1.2rem; line-height:1; transition:color .2s; }
-    .series-menu .item:hover { transform:translateY(-2px); border-color:var(--accent); }
-    .series-menu .item:hover::after { color:var(--accent); }
+    .series-menu .item:hover { border-color:#fff; }
+    .series-menu .item:hover::after { color:#fff; }
   </style>
 </head>
 <body>
   <!-- NAVBAR -->
   <div class="navbar">
-    <h1><a href="./assets/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site (UNDER CONSTRUCTION AGAIN) v1.70</a></h1>
+    <h1><a href="./assets/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.71</a></h1>
     <input id="searchInput" class="search-bar" placeholder="Search by title…">
     <button id="settingsBtn" class="settings-btn" aria-label="Settings" title="Settings"></button>
   </div>
@@ -225,6 +250,14 @@
         <input type="radio" id="view-list" name="viewMode" value="list"><label for="view-list">List</label>
       </div>
     </div>
+    <div class="control-row">
+      <div class="control-label">Disable animations</div>
+      <div id="animSwitch" class="switch" role="switch" aria-checked="false" aria-label="Disable animations" tabindex="0"><div class="knob"></div></div>
+    </div>
+    <div class="control-row">
+      <div class="control-label">Text only</div>
+      <div id="textSwitch" class="switch" role="switch" aria-checked="false" aria-label="Text only" tabindex="0"><div class="knob"></div></div>
+    </div>
   </div>
 
   <div id="gameGrid" class="game-grid"></div>
@@ -233,12 +266,24 @@
     const settingsBtn = document.getElementById('settingsBtn'),
           settingsPanel = document.getElementById('settingsPanel'),
           viewModeRadios = document.querySelectorAll('input[name="viewMode"]'),
+          animSwitch = document.getElementById('animSwitch'),
+          textSwitch = document.getElementById('textSwitch'),
           searchInput = document.getElementById('searchInput'),
           gridEl = document.getElementById('gameGrid');
 
-    // --- view mode (the only setting) ---
+    // --- saved settings ---
     const VIEW_KEY = 'viewMode';
+    const ANIM_KEY = 'noAnimations';
+    const TEXT_KEY = 'textOnly';
     const LEGACY_KEY = 'particlesSettingsV1'; // older versions stored the view mode in here
+
+    function loadFlag(key){
+      try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+    }
+    function saveFlag(key, val){
+      try { localStorage.setItem(key, val ? '1' : '0'); } catch (e) {}
+    }
+
     let viewMode = 'grid';
     try {
       const saved = localStorage.getItem(VIEW_KEY);
@@ -249,7 +294,10 @@
         if (legacy.viewMode === 'list') viewMode = 'list';
       }
     } catch (e) {}
+    let noAnimations = loadFlag(ANIM_KEY);
+    let textOnly = loadFlag(TEXT_KEY);
 
+    // --- view mode ---
     function applyViewMode(){
       gridEl.classList.toggle('list-view', viewMode === 'list');
       viewModeRadios.forEach(r => { r.checked = (r.value === viewMode); });
@@ -263,6 +311,37 @@
         try { localStorage.setItem(VIEW_KEY, viewMode); } catch (err) {}
         applyViewMode();
       });
+    });
+
+    // --- on/off switches ---
+    function setupSwitch(el, initial, onChange){
+      const set = v => { el.classList.toggle('on', v); el.setAttribute('aria-checked', String(v)); };
+      const toggle = () => {
+        const v = !el.classList.contains('on');
+        set(v);
+        onChange(v);
+      };
+      set(initial);
+      el.addEventListener('click', toggle);
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    }
+
+    function applyAnimations(){
+      document.documentElement.classList.toggle('no-anim', noAnimations);
+    }
+    applyAnimations();
+
+    setupSwitch(animSwitch, noAnimations, v => {
+      noAnimations = v;
+      saveFlag(ANIM_KEY, v);
+      applyAnimations();
+    });
+    setupSwitch(textSwitch, textOnly, v => {
+      textOnly = v;
+      saveFlag(TEXT_KEY, v);
+      renderTiles(currentList());
     });
 
     // --- settings button icon ---
@@ -306,6 +385,8 @@
     // --- tiles + series menu ---
     const TILES_PATH='assets/tiles.txt';
     let allGames=[];
+    let renderId = 0; // lets a newer render cancel an older one that is still loading images
+
     async function loadDataUri(path){
       const txt=await fetch(path).then(r=>r.text());
       return 'data:image/png;base64,'+txt.trim();
@@ -314,24 +395,45 @@
       try {
         const txt=await fetch(TILES_PATH).then(r=>r.text());
         allGames=JSON.parse(txt);
-        renderTiles(allGames);
+        renderTiles(currentList());
       } catch(err){
         console.warn('Failed to load tiles', err);
       }
     }
+    function currentList(){
+      const q=searchInput.value.trim().toLowerCase();
+      return q ? allGames.filter(g=>g.title.toLowerCase().startsWith(q)) : allGames;
+    }
+
     async function renderTiles(list){
+      const myId = ++renderId;
       gridEl.innerHTML='';
       for(const g of list){
         const tile=document.createElement('div');
         tile.className='game-tile';
-        let uri = '';
-        try { uri = await loadDataUri(g.img); } catch(e){ uri = ''; }
-        tile.innerHTML=`
-          <img class="game-image" src="${uri}" alt="${g.title}">
-          <div class="game-content">
-            <h2 class="game-title">${g.title}</h2>
-            <p class="game-info">${g.info}</p>
-          </div>`;
+
+        if(textOnly){
+          // no image is fetched and the description isn't shown; the empty image box and the
+          // hidden description keep the tile the same size as in the normal view
+          tile.classList.add('text-only');
+          tile.innerHTML=`
+            <div class="game-image" aria-hidden="true"></div>
+            <div class="game-content">
+              <h2 class="game-title">${g.title}</h2>
+              <p class="game-info" aria-hidden="true">${g.info}</p>
+            </div>`;
+        } else {
+          let uri = '';
+          try { uri = await loadDataUri(g.img); } catch(e){ uri = ''; }
+          if(myId !== renderId) return; // a newer render started while the image loaded
+          tile.innerHTML=`
+            <img class="game-image" src="${uri}" alt="${g.title}">
+            <div class="game-content">
+              <h2 class="game-title">${g.title}</h2>
+              <p class="game-info">${g.info}</p>
+            </div>`;
+        }
+
         if(g.series&&g.series.length){
           const menu=document.createElement('div');
           menu.className='series-menu';
@@ -367,10 +469,7 @@
       }
     }
 
-    searchInput.addEventListener('input',e=>{
-      const q=e.target.value.trim().toLowerCase();
-      renderTiles(q ? allGames.filter(g=>g.title.toLowerCase().startsWith(q)) : allGames);
-    });
+    searchInput.addEventListener('input',()=>renderTiles(currentList()));
 
     loadTiles();
   </script>
