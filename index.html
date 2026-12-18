@@ -6,20 +6,8 @@
   <title>Bike’s Site</title>
   <style>
     :root {
-      --accent: #00ffd0;
-      --accent-rgb: 0, 255, 208;
-      --accent-contrast: #000;
+      --accent: #ff2d2d;
       --muted: #bbb;
-
-      /* alpha values (kept for legacy uses) */
-      --glow-strong-alpha: 0.45;
-      --glow-medium-alpha: 0.22;
-      --glow-soft-alpha: 0.12;
-
-      /* full rgba glow variables (set from JS) */
-      --glow-strong: rgba(0,255,208,0.45);
-      --glow-medium: rgba(0,255,208,0.22);
-      --glow-soft: rgba(0,255,208,0.12);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -37,28 +25,22 @@
       color: white;
       overflow-x: hidden;
       overflow-y: auto;
-      position: relative;
     }
-
-    #particleCanvas { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; }
 
     @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
     @keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
 
-    /* --- NAVBAR: uses glow vars now --- */
+    /* --- NAVBAR --- */
     .navbar {
       display:flex; align-items:center;
       background:rgba(17,17,17,0.9);
       padding:1rem 2rem; position:sticky; top:0;
       z-index:9999;
       backdrop-filter:blur(6px);
-      /* use computed glow color variables so slider affects this */
-      box-shadow: 0 10px 30px var(--glow-medium), 0 0 32px var(--glow-soft);
+      border-bottom:1px solid rgba(255,255,255,0.08);
     }
     .navbar h1 {
       font-size:1.5rem; color:var(--accent);
-      /* text glow driven by variable */
-      text-shadow: 0 0 12px var(--glow-strong);
       margin:0;
     }
     .navbar h1 a {
@@ -70,9 +52,9 @@
       padding:.5rem 1rem; background:#1f1f1f;
       border:1px solid var(--accent); border-radius:8px;
       color:white; outline:none;
-      transition:box-shadow .3s;
+      transition:background .2s;
     }
-    .search-bar:focus { box-shadow:0 0 12px var(--glow-medium); }
+    .search-bar:focus { background:#262626; }
 
     .settings-btn {
       margin-left: 1rem;
@@ -90,48 +72,38 @@
       vertical-align: middle;
     }
 
-    /* settings panel now above navbar and other overlays */
+    /* --- SETTINGS PANEL (view mode only) --- */
     .settings-panel {
       position:fixed; top:60px; right:20px;
       background:#1a1a1a; border:1px solid var(--accent);
-      border-radius:8px; padding:0.6rem; display:none;
-      z-index:20001; box-shadow:0 0 12px var(--glow-medium);
-      width:360px;
+      border-radius:8px; padding:1rem; display:none;
+      z-index:20001;
+      min-width:260px;
       transform-origin: top right;
-      will-change: transform, opacity;
     }
-
-    /* show via aria-hidden so CSS animation works */
     .settings-panel[aria-hidden="false"] {
       display: block;
       animation: fadeInUp .18s ease both;
     }
 
-    .settings-content { padding:0.75rem; max-height:520px; overflow:auto; }
+    .control-row { display:flex; align-items:center; gap:0.75rem; }
+    .control-label { min-width:90px; font-size:.88rem; color:#ddd; }
 
-    .settings-content {
-      scrollbar-width: thin;
-      scrollbar-color: var(--accent) transparent;
+    .radio-group { display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center; }
+    .radio-group label {
+      padding:.35rem .75rem; border-radius:8px; font-size:.85rem; cursor:pointer;
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+      display:inline-flex; align-items:center; justify-content:center;
+      transition:border-color .2s;
     }
-    .settings-content::-webkit-scrollbar { width: 8px; height: 8px; }
-    .settings-content::-webkit-scrollbar-track { background: transparent; }
-    .settings-content::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 6px; }
+    .radio-group label:hover { border-color:var(--accent); }
+    input[type="radio"] { display:none; }
+    input[type="radio"]:checked + label { background:var(--accent); color:#fff; border-color:var(--accent); }
 
-    .settings-panel label { display:block; margin-bottom:.25rem; color:white; font-size:.9rem; }
-    .settings-row { display:flex; align-items:center; gap:0.5rem; margin-bottom:.75rem; }
-    .settings-row .small { font-size:.85rem; color:#ddd; min-width:130px; }
-    select, input[type="color"] { margin-left:auto; }
-
-    .btn-row { display:flex; gap:.5rem; margin-top:.5rem; padding:0.6rem; border-top:1px solid rgba(255,255,255,0.03); background:transparent; }
-    .btn {
-      background:transparent; border:1px solid rgba(255,255,255,0.08);
-      color:white; padding:.45rem .65rem; border-radius:8px; cursor:pointer;
-    }
-    .btn.strong { background:var(--accent); color:#000; border:none; box-shadow:0 6px 18px rgba(var(--accent-rgb),0.08); }
-
+    /* --- TILES --- */
     .game-grid {
       display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr));
-      gap:1.5rem; padding:2rem; position:relative; z-index:5;
+      gap:1.5rem; padding:2rem;
     }
 
     .game-grid.list-view {
@@ -167,362 +139,133 @@
       .game-grid.list-view .game-image { width:100%; height:auto; flex:0 0 auto; border-radius:12px; }
       .game-grid.list-view .game-content { padding-top:8px; }
       .settings-panel { width:92%; left:4%; right:4%; }
-      .control-label { min-width:96px; }
     }
 
     .game-tile {
       position:relative; background:rgba(255,255,255,0.05);
       border:1px solid rgba(255,255,255,0.1); border-radius:16px;
       overflow:hidden; backdrop-filter:blur(6px);
-      animation:fadeInUp .6s ease forwards;
-      cursor:pointer; transition:transform .3s, box-shadow .3s;
+      animation:fadeInUp .6s ease;
+      cursor:pointer; transition:transform .3s, border-color .3s;
       display:flex; flex-direction:column;
     }
     .game-tile:hover {
       transform:translateY(-6px);
-      /* use glow variables for hover shadow so slider affects it */
-      box-shadow: 0 20px 40px var(--glow-medium), 0 0 20px var(--glow-soft);
+      border-color:var(--accent);
     }
     .game-image { width:100%; aspect-ratio:16/9; object-fit:cover; flex-shrink:0; }
     .game-content { padding:1rem; flex:1; }
-    .game-title { font-size:1.3rem; color:var(--accent); text-shadow:0 0 10px var(--glow-medium); margin-bottom:.25rem; }
+    .game-title { font-size:1.3rem; color:var(--accent); margin-bottom:.25rem; }
     .game-info { font-size:.9rem; color:#ccc; margin-bottom:.5rem; }
 
+    /* --- SERIES MENU (same look as the tiles) --- */
     .series-menu {
       position:absolute;
       inset:0;
-      background:linear-gradient(180deg, rgba(6,6,6,0.98), rgba(12,12,12,0.96));
-      border-radius:12px;
-      display:none; flex-direction:column; animation:slideDown .16s ease forwards;
+      background:#161616;
+      border-radius:inherit;
+      display:none; flex-direction:column;
+      animation:slideDown .16s ease;
       z-index:120;
-      padding:12px;
+      padding:1rem;
       overflow:hidden;
-      box-shadow: 0 10px 30px var(--glow-medium), 0 0 28px var(--glow-soft);
+      cursor:default;
     }
     .series-menu.show { display:flex; }
     .series-menu h3 {
-      margin:0; padding:.5rem .75rem; display:flex; align-items:center; gap:.5rem;
-      color:var(--accent); font-size:1rem; border-bottom:1px solid rgba(255,255,255,0.04);
-      text-shadow: 0 0 8px var(--glow-soft);
+      margin:0; padding-bottom:.6rem;
+      display:flex; align-items:center; gap:.6rem;
+      color:var(--accent); font-size:1.1rem;
+      border-bottom:1px solid rgba(255,255,255,0.1);
     }
+    .series-menu .back-arrow {
+      cursor:pointer; color:#ccc; transition:color .2s;
+    }
+    .series-menu .back-arrow:hover { color:var(--accent); }
 
-    .series-menu .list { flex:1; overflow-y:auto; padding:.5rem; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; display:flex; flex-direction:column; gap:8px; }
+    .series-menu .list {
+      flex:1; overflow-y:auto; padding-top:.75rem;
+      scrollbar-width: thin; scrollbar-color: var(--accent) transparent;
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .series-menu .list::-webkit-scrollbar { width: 6px; }
+    .series-menu .list::-webkit-scrollbar-track { background: transparent; }
+    .series-menu .list::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 6px; }
 
     .series-menu .item {
-      padding:.6rem .75rem;
-      cursor:pointer;
-      transition:transform .12s, background .12s, box-shadow .12s;
+      flex-shrink:0;
+      display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+      padding:.6rem .8rem;
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.1);
       border-radius:10px;
-      margin:0;
-      background: linear-gradient(180deg, rgba(var(--accent-rgb),0.18), rgba(var(--accent-rgb),0.14));
-      color: var(--accent-contrast);
-      border: 1px solid rgba(var(--accent-rgb),0.18);
-      box-shadow: 0 6px 18px rgba(var(--accent-rgb),0.06), 0 0 10px rgba(var(--accent-rgb),0.03);
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      font-weight:600;
+      color:#eee; font-size:.95rem;
+      cursor:pointer;
+      transition:transform .2s, border-color .2s;
     }
-    .series-menu .item:hover {
-      transform: translateY(-3px);
-      background: linear-gradient(180deg, rgba(var(--accent-rgb),0.26), rgba(var(--accent-rgb),0.20));
-      box-shadow: 0 10px 26px rgba(var(--accent-rgb),0.10), 0 0 18px rgba(var(--accent-rgb),0.06);
-    }
-
-    .category {
-      border:1px solid rgba(255,255,255,0.06);
-      border-radius:8px;
-      overflow:hidden;
-      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-      margin-bottom:0.75rem;
-    }
-    .category-header {
-      display:flex; align-items:center; gap:0.5rem;
-      padding:0.6rem 0.65rem; cursor:pointer;
-      border-bottom:1px solid rgba(255,255,255,0.03);
-      background:transparent;
-    }
-    .category-header .caret {
-      width:18px; height:18px; display:inline-flex; align-items:center; justify-content:center;
-      transform:rotate(0deg); transition:transform .18s ease;
-      color:var(--accent);
-    }
-    .category.open .category-header .caret { transform:rotate(90deg); }
-    .category-title { color:var(--accent); font-weight:600; font-size:0.95rem; }
-    .category-body { padding:0.75rem; display:none; }
-    .category.open .category-body { display:block; }
-
-    .control-row { display:flex; align-items:center; gap:0.6rem; margin-bottom:0.6rem; }
-    .control-label { min-width:110px; font-size:.88rem; color:#ddd; }
-    .control-input { flex:1; display:flex; align-items:center; gap:0.5rem; }
-    input[type="range"] { width:100%; -webkit-appearance:none; appearance:none; height:6px; background:rgba(255,255,255,0.06); border-radius:6px; outline:none; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:14px; height:14px; border-radius:50%; background:var(--accent); box-shadow:0 0 12px rgba(var(--accent-rgb),0.12); cursor:pointer; border:none; }
-    .value-badge { min-width:42px; text-align:center; font-size:.85rem; color:var(--muted); }
-
-    .radio-group { display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center; }
-    .radio-group label {
-      padding:.35rem .6rem; border-radius:8px; font-size:.85rem; cursor:pointer;
-      background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03);
-      display:inline-flex; align-items:center; justify-content:center;
-    }
-    input[type="radio"] { display:none; }
-    input[type="radio"]:checked + label { background:var(--accent); color:#000; border:1px solid rgba(0,0,0,0.1); }
-
-    #accentSwatch {
-      width:36px; height:22px; border-radius:6px; border:1px solid rgba(255,255,255,0.06);
-      cursor:pointer; box-shadow:0 1px 0 rgba(255,255,255,0.02) inset;
-      display:inline-block;
-    }
-
-    .checkbox {
-      width:44px; height:22px; background:rgba(255,255,255,0.06);
-      border-radius:12px; position:relative; cursor:pointer;
-      transition: background .12s ease, border-color .12s ease;
-      border:1px solid rgba(255,255,255,0.04);
-    }
-    .checkbox .knob {
-      position:absolute; top:3px; left:3px; width:16px; height:16px;
-      background:#fff; border-radius:50%; transition:left .15s ease, transform .15s ease;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.45);
-    }
-    .checkbox.on {
-      background: var(--accent);
-      border-color: rgba(0,0,0,0.08);
-    }
-    .checkbox.on .knob {
-      left:25px;
-      background: #fff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.45);
-      transform: translateZ(0);
-    }
-    .checkbox:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 4px rgba(var(--accent-rgb),0.06);
-      border-radius:12px;
-    }
+    .series-menu .item::after { content:'›'; color:#888; font-size:1.2rem; line-height:1; transition:color .2s; }
+    .series-menu .item:hover { transform:translateY(-2px); border-color:var(--accent); }
+    .series-menu .item:hover::after { color:var(--accent); }
   </style>
 </head>
 <body>
-  <canvas id="particleCanvas"></canvas>
-
   <!-- NAVBAR -->
   <div class="navbar">
-    <h1><a href="./assets/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.69</a></h1>
+    <h1><a href="./assets/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site (UNDER CONSTRUCTION AGAIN) v1.70</a></h1>
     <input id="searchInput" class="search-bar" placeholder="Search by title…">
     <button id="settingsBtn" class="settings-btn" aria-label="Settings" title="Settings"></button>
   </div>
 
   <!-- Settings panel -->
   <div id="settingsPanel" class="settings-panel" aria-hidden="true">
-    <div class="settings-content">
-      <div id="appearanceCategory" class="category" aria-expanded="true">
-        <div class="category-header" role="button" tabindex="0" aria-controls="appearanceBody" aria-expanded="true">
-          <div class="caret">▶</div>
-          <div class="category-title">Appearance</div>
-        </div>
-
-        <div id="appearanceBody" class="category-body">
-          <div class="control-row">
-            <div class="control-label">Accent color</div>
-            <div class="control-input">
-              <div id="accentSwatch" title="Click to pick accent color" aria-label="Accent color swatch" tabindex="0"></div>
-              <input type="color" id="accentColorPicker" value="#00ffd0" style="display:none;">
-            </div>
-          </div>
-
-          <div class="control-row">
-            <div class="control-label">View mode</div>
-            <div class="control-input">
-              <div class="radio-group" id="viewModeGroup">
-                <input type="radio" id="view-grid" name="viewMode" value="grid"><label for="view-grid">Grid</label>
-                <input type="radio" id="view-list" name="viewMode" value="list"><label for="view-list">List</label>
-              </div>
-            </div>
-          </div>
-
-          <div class="control-row">
-            <div class="control-label">Glow multiplier</div>
-            <div class="control-input">
-              <input id="glowRange" type="range" min="0" max="3" step="0.01" />
-              <div id="glowLabel" class="value-badge"></div>
-            </div>
-          </div>
-        </div>
+    <div class="control-row">
+      <div class="control-label">View mode</div>
+      <div class="radio-group" id="viewModeGroup">
+        <input type="radio" id="view-grid" name="viewMode" value="grid"><label for="view-grid">Grid</label>
+        <input type="radio" id="view-list" name="viewMode" value="list"><label for="view-list">List</label>
       </div>
-
-      <div id="particleCategory" class="category" aria-expanded="true">
-        <div class="category-header" role="button" tabindex="0" aria-controls="particleBody" aria-expanded="true">
-          <div class="caret">▶</div>
-          <div class="category-title">Particles</div>
-        </div>
-        <div id="particleBody" class="category-body">
-          <div class="control-row">
-            <div class="control-label">Style</div>
-            <div class="control-input">
-              <div class="radio-group" id="styleRadios">
-                <input type="radio" id="style-circle" name="particleStyle" value="circle"><label for="style-circle">Circle</label>
-                <input type="radio" id="style-square" name="particleStyle" value="square"><label for="style-square">Square</label>
-                <input type="radio" id="style-triangle" name="particleStyle" value="triangle"><label for="style-triangle">Triangle</label>
-              </div>
-            </div>
-          </div>
-
-          <div class="control-row">
-            <div class="control-label">Amount</div>
-            <div class="control-input">
-              <input id="amountRange" type="range" min="10" max="450" step="1" />
-              <div id="amountLabel" class="value-badge"></div>
-            </div>
-          </div>
-
-          <div class="control-row">
-            <div class="control-label">Size</div>
-            <div class="control-input">
-              <input id="sizeRange" type="range" min="0.5" max="8" step="0.1" />
-              <div id="sizeLabel" class="value-badge"></div>
-            </div>
-          </div>
-
-          <div class="control-row">
-            <div class="control-label">Speed</div>
-            <div class="control-input">
-              <input id="speedRange" type="range" min="0" max="3" step="0.01" />
-              <div id="speedLabel" class="value-badge"></div>
-            </div>
-          </div>
-
-          <div class="control-row">
-            <div class="control-label">Opacity</div>
-            <div class="control-input">
-              <input id="opacityRange" type="range" min="0.05" max="1" step="0.01" />
-              <div id="opacityLabel" class="value-badge"></div>
-            </div>
-          </div>
-
-          <div class="control-row">
-            <div class="control-label">Connect lines</div>
-            <div class="control-input">
-              <div id="connectToggle" class="toggle" aria-hidden="false">
-                <div id="connectCheckbox" class="checkbox" role="switch" aria-checked="false" tabindex="0" aria-label="Connect lines toggle"><div class="knob"></div></div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-    </div>
-
-    <div class="btn-row">
-      <button id="resetBtn" class="btn">Reset All</button>
-      <button id="closeBtn" class="btn" style="margin-left:auto;">Close</button>
     </div>
   </div>
 
   <div id="gameGrid" class="game-grid"></div>
 
   <script>
-    // --- Script with glow variables applied to navbar/tile visuals ---
-    const canvas = document.getElementById('particleCanvas'),
-          ctx = canvas.getContext('2d');
-
     const settingsBtn = document.getElementById('settingsBtn'),
           settingsPanel = document.getElementById('settingsPanel'),
-          closeBtn = document.getElementById('closeBtn'),
-          appearanceCategory = document.getElementById('appearanceCategory'),
-          appearanceHeader = appearanceCategory.querySelector('.category-header'),
-          accentSwatch = document.getElementById('accentSwatch'),
-          accentPicker = document.getElementById('accentColorPicker'),
           viewModeRadios = document.querySelectorAll('input[name="viewMode"]'),
-          particleCategory = document.getElementById('particleCategory'),
-          categoryHeader = particleCategory.querySelector('.category-header'),
-          styleRadios = document.querySelectorAll('input[name="particleStyle"]'),
-          amountRange = document.getElementById('amountRange'),
-          amountLabel = document.getElementById('amountLabel'),
-          sizeRange = document.getElementById('sizeRange'),
-          sizeLabel = document.getElementById('sizeLabel'),
-          speedRange = document.getElementById('speedRange'),
-          speedLabel = document.getElementById('speedLabel'),
-          opacityRange = document.getElementById('opacityRange'),
-          opacityLabel = document.getElementById('opacityLabel'),
-          connectCheckbox = document.getElementById('connectCheckbox'),
-          resetBtn = document.getElementById('resetBtn'),
-          gridEl = document.getElementById('gameGrid'),
-          glowRange = document.getElementById('glowRange'),
-          glowLabel = document.getElementById('glowLabel');
+          searchInput = document.getElementById('searchInput'),
+          gridEl = document.getElementById('gameGrid');
 
-    const STORAGE_KEY = 'particlesSettingsV1';
-    const baseGlow = { strong: 0.45, medium: 0.22, soft: 0.12 };
-    const defaultSettings = {
-      style: 'circle',
-      amount: 120,
-      size: 2,
-      speed: 0.4,
-      opacity: 0.4,
-      connect: false,
-      connectDistance: 120,
-      viewMode: 'grid',
-      accentColor: '#00ffd0',
-      glowScale: 1
-    };
+    // --- view mode (the only setting) ---
+    const VIEW_KEY = 'viewMode';
+    const LEGACY_KEY = 'particlesSettingsV1'; // older versions stored the view mode in here
+    let viewMode = 'grid';
+    try {
+      const saved = localStorage.getItem(VIEW_KEY);
+      if (saved === 'grid' || saved === 'list') {
+        viewMode = saved;
+      } else {
+        const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || '{}');
+        if (legacy.viewMode === 'list') viewMode = 'list';
+      }
+    } catch (e) {}
 
-    let settings = Object.assign({}, defaultSettings, JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"));
-    settings.amount = Math.max(10, Math.min(450, settings.amount || defaultSettings.amount));
-    settings.size = settings.size || defaultSettings.size;
-    settings.speed = (settings.speed !== undefined) ? settings.speed : defaultSettings.speed;
-    settings.opacity = (settings.opacity !== undefined) ? settings.opacity : defaultSettings.opacity;
-    settings.viewMode = settings.viewMode || defaultSettings.viewMode;
-    settings.connect = !!settings.connect;
-    settings.accentColor = settings.accentColor || defaultSettings.accentColor;
-    settings.glowScale = (settings.glowScale !== undefined) ? settings.glowScale : defaultSettings.glowScale;
-
-    function hexToRgb(hex) {
-      if(!hex) return [0,255,208];
-      hex = hex.replace('#','').trim();
-      if(hex.length === 3) hex = hex.split('').map(c => c + c).join('');
-      const r = parseInt(hex.slice(0,2),16);
-      const g = parseInt(hex.slice(2,4),16);
-      const b = parseInt(hex.slice(4,6),16);
-      return [r||0,g||0,b||0];
+    function applyViewMode(){
+      gridEl.classList.toggle('list-view', viewMode === 'list');
+      viewModeRadios.forEach(r => { r.checked = (r.value === viewMode); });
     }
-    function computeContrastForHex(hex) {
-      const [r,g,b] = hexToRgb(hex);
-      const luminance = 0.299*r + 0.587*g + 0.114*b;
-      return luminance > 180 ? '#000' : '#fff';
-    }
-    function setAccentColor(colorHex) {
-      if(!colorHex) return;
-      document.documentElement.style.setProperty('--accent', colorHex);
-      const [r,g,b] = hexToRgb(colorHex);
-      document.documentElement.style.setProperty('--accent-rgb', `${r}, ${g}, ${b}`);
-      const contrast = computeContrastForHex(colorHex);
-      document.documentElement.style.setProperty('--accent-contrast', contrast);
+    applyViewMode();
 
-      // ensure glow variables reflect new accent color
-      applyGlowScale(settings.glowScale);
-    }
+    viewModeRadios.forEach(r => {
+      r.addEventListener('change', e => {
+        if(!e.target.checked) return;
+        viewMode = e.target.value;
+        try { localStorage.setItem(VIEW_KEY, viewMode); } catch (err) {}
+        applyViewMode();
+      });
+    });
 
-    function applyGlowScale(scale){
-      // clamp to safe range (0..3)
-      const s = Math.min(3, Math.max(0, Number(scale) || 0));
-      const [r,g,b] = hexToRgb(settings.accentColor || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
-      const aStrong = (baseGlow.strong * s);
-      const aMedium = (baseGlow.medium * s);
-      const aSoft = (baseGlow.soft * s);
-
-      document.documentElement.style.setProperty('--glow-strong-alpha', aStrong.toFixed(4));
-      document.documentElement.style.setProperty('--glow-medium-alpha', aMedium.toFixed(4));
-      document.documentElement.style.setProperty('--glow-soft-alpha', aSoft.toFixed(4));
-
-      document.documentElement.style.setProperty('--glow-strong', `rgba(${r}, ${g}, ${b}, ${aStrong})`);
-      document.documentElement.style.setProperty('--glow-medium', `rgba(${r}, ${g}, ${b}, ${aMedium})`);
-      document.documentElement.style.setProperty('--glow-soft', `rgba(${r}, ${g}, ${b}, ${aSoft})`);
-
-      // small derived variations (used for subtle differences)
-      document.documentElement.style.setProperty('--glow-medium-90', `rgba(${r}, ${g}, ${b}, ${Math.max(0, aMedium * 0.9)})`);
-      document.documentElement.style.setProperty('--glow-soft-200', `rgba(${r}, ${g}, ${b}, ${Math.min(1, aSoft * 2)})`);
-    }
-
+    // --- settings button icon ---
     const GEAR_SVG = `
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="width:20px;height:20px;">
         <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.8 2h-3.6a.5.5 0 0 0-.49.42l-.36 2.54c-.58.24-1.12.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.88a.5.5 0 0 0 .12.64L4.86 11.1c-.04.31-.06.63-.06.94s.02.63.06.94L2.79 15.6a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.26.27.42.49.42h3.6c.22 0 .44-.16.49-.42l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.09.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/>
@@ -547,236 +290,11 @@
       settingsBtn.style.backgroundImage = 'none';
     })();
 
-    setAccentColor(settings.accentColor);
-    function updateSwatch(color){
-      accentSwatch.style.background = color;
-      const c = color.replace('#','');
-      const r = parseInt(c.substring(0,2),16), g = parseInt(c.substring(2,4),16), b = parseInt(c.substring(4,6),16);
-      const luminance = 0.299*r + 0.587*g + 0.114*b;
-      accentSwatch.style.borderColor = luminance > 200 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.06)';
-    }
-    updateSwatch(settings.accentColor);
-    accentPicker.value = settings.accentColor;
-
-    function setRadioValue(groupName, value) {
-      const els = document.querySelectorAll(`input[name="${groupName}"]`);
-      els.forEach(el => { el.checked = (el.value === value); });
-    }
-
-    setRadioValue('particleStyle', settings.style);
-    amountRange.value = settings.amount;
-    sizeRange.value = settings.size;
-    speedRange.value = settings.speed;
-    opacityRange.value = settings.opacity;
-    setRadioValue('viewMode', settings.viewMode);
-
-    amountLabel.textContent = settings.amount;
-    sizeLabel.textContent = parseFloat(settings.size).toFixed(1);
-    speedLabel.textContent = parseFloat(settings.speed);
-    opacityLabel.textContent = parseFloat(settings.opacity);
-
-    glowRange.max = 3;
-    glowRange.value = settings.glowScale;
-    glowLabel.textContent = parseFloat(settings.glowScale).toFixed(2);
-    applyGlowScale(settings.glowScale);
-
-    function saveSettings(){
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-    }
-
-    function resetToDefaults(){
-      settings = Object.assign({}, defaultSettings);
-      setAccentColor(settings.accentColor);
-
-      setRadioValue('particleStyle', settings.style);
-      amountRange.value = settings.amount;
-      sizeRange.value = settings.size;
-      speedRange.value = settings.speed;
-      opacityRange.value = settings.opacity;
-      setRadioValue('viewMode', settings.viewMode);
-
-      connectCheckbox.classList.toggle('on', !!settings.connect);
-      connectCheckbox.setAttribute('aria-checked', String(!!settings.connect));
-
-      accentPicker.value = settings.accentColor;
-      updateSwatch(settings.accentColor);
-
-      amountLabel.textContent = settings.amount;
-      sizeLabel.textContent = parseFloat(settings.size).toFixed(1);
-      speedLabel.textContent = parseFloat(settings.speed);
-      opacityLabel.textContent = parseFloat(settings.opacity);
-
-      settings.glowScale = defaultSettings.glowScale;
-      glowRange.value = settings.glowScale;
-      glowLabel.textContent = parseFloat(settings.glowScale).toFixed(2);
-      applyGlowScale(settings.glowScale);
-
-      saveSettings();
-      applySettingsToParticles(true);
-      updateAmount(settings.amount);
-      applyViewMode();
-    }
-
-    function toggleCategory(el, open) {
-      el.classList.toggle('open', open);
-      const caret = el.querySelector('.caret');
-      const expanded = el.classList.contains('open');
-      el.querySelector('.category-header').setAttribute('aria-expanded', String(expanded));
-      if (expanded) caret.style.transform = 'rotate(90deg)';
-      else caret.style.transform = 'rotate(0deg)';
-    }
-    toggleCategory(appearanceCategory, true);
-    toggleCategory(particleCategory, true);
-
-    appearanceHeader.addEventListener('click', () => toggleCategory(appearanceCategory, !appearanceCategory.classList.contains('open')));
-    appearanceHeader.addEventListener('keypress', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCategory(appearanceCategory, !appearanceCategory.classList.contains('open')); } });
-
-    categoryHeader.addEventListener('click', () => toggleCategory(particleCategory, !particleCategory.classList.contains('open')));
-    categoryHeader.addEventListener('keypress', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCategory(particleCategory, !particleCategory.classList.contains('open')); } });
-
-    function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
-    window.addEventListener('resize', resize); resize();
-
-    let particles = [];
-    function rand(min, max){ return Math.random() * (max - min) + min; }
-
-    function createParticle(){
-      const angle = Math.random() * Math.PI * 2;
-      const speedFactor = settings.speed;
-      const p = {
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.max(0.3, rand(settings.size * 0.6, settings.size * 1.4)),
-        dx: Math.cos(angle) * rand(0, speedFactor),
-        dy: Math.sin(angle) * rand(0, speedFactor),
-        rot: Math.random() * Math.PI * 2,
-        rotSpeed: rand(-0.02, 0.02),
-        shape: settings.style,
-        baseAlpha: settings.opacity
-      };
-      return p;
-    }
-
-    function initParticles(amount){
-      particles.length = 0;
-      for(let i=0;i<amount;i++) particles.push(createParticle());
-    }
-
-    function drawCircle(p, accent, alpha){
-      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.3, p.r), 0, Math.PI*2);
-      ctx.fillStyle = accent; ctx.globalAlpha = alpha; ctx.fill();
-    }
-    function drawSquare(p, accent, alpha){
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = alpha; ctx.fillStyle = accent;
-      const s = Math.max(0.3, p.r) * 1.6; ctx.fillRect(-s/2, -s/2, s, s); ctx.restore();
-    }
-    function drawTriangle(p, accent, alpha){
-      const s = Math.max(0.3, p.r) * 2; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.beginPath(); ctx.moveTo(0, -s/2); ctx.lineTo(s/2, s/2); ctx.lineTo(-s/2, s/2); ctx.closePath();
-      ctx.globalAlpha = alpha; ctx.fillStyle = accent; ctx.fill(); ctx.restore();
-    }
-
-    function applySettingsToParticles(fullRecreate=false){
-      if(fullRecreate){
-        initParticles(settings.amount);
-        return;
-      }
-      for(const p of particles){
-        p.shape = settings.style;
-        p.baseAlpha = settings.opacity;
-        p.r = Math.max(0.3, rand(settings.size * 0.6, settings.size * 1.4));
-      }
-    }
-
-    function updateAmount(newAmount){
-      const amt = Math.max(10, Math.min(450, Math.floor(newAmount)));
-      if(amt === particles.length) return;
-      if(amt > particles.length){
-        const toAdd = amt - particles.length;
-        for(let i=0;i<toAdd;i++) particles.push(createParticle());
-      } else {
-        particles.length = amt;
-      }
-      amountLabel.textContent = amt;
-    }
-
-    function drawConnectionBeam(a, b, accent, alpha, maxD){
-      const baseAlpha = Math.max(0, alpha);
-      const layers = 3;
-      for(let i=0;i<layers;i++){
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = accent;
-        ctx.lineWidth = 1.2 + i * 1.5;
-        ctx.globalAlpha = baseAlpha * (1 - i * 0.35);
-        ctx.stroke();
-      }
-    }
-
-    let last = performance.now();
-    function draw(now){
-      const dt = Math.min(60, now - last) / 1000;
-      last = now;
-      ctx.clearRect(0,0,canvas.width,canvas.height);
-
-      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#00ffd0';
-
-      if(settings.connect){
-        const maxD = settings.connectDistance;
-        for(let i=0;i<particles.length;i++){
-          const a = particles[i];
-          for(let j=i+1;j<particles.length;j++){
-            const b = particles[j];
-            const dx = a.x - b.x, dy = a.y - b.y;
-            const d2 = dx*dx + dy*dy;
-            if(d2 < maxD*maxD){
-              const d = Math.sqrt(d2);
-              const alpha = ((maxD - d) / maxD) * 0.22 * settings.opacity;
-              if(alpha <= 0) continue;
-              drawConnectionBeam(a, b, accent, alpha, maxD);
-            }
-          }
-        }
-      }
-
-      for(const p of particles){
-        let alpha = p.baseAlpha;
-
-        switch(p.shape){
-          case 'square': drawSquare(p, accent, alpha); break;
-          case 'triangle': drawTriangle(p, accent, alpha); break;
-          default: drawCircle(p, accent, alpha); break;
-        }
-
-        p.x += p.dx * (1 + settings.speed * 0.8) * (dt * 60);
-        p.y += p.dy * (1 + settings.speed * 0.8) * (dt * 60);
-        p.rot += p.rotSpeed * (1 + settings.speed);
-
-        if(p.x < -50) p.x = canvas.width + 50;
-        if(p.x > canvas.width + 50) p.x = -50;
-        if(p.y < -50) p.y = canvas.height + 50;
-        if(p.y > canvas.height + 50) p.y = -50;
-      }
-
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(draw);
-    }
-
-    initParticles(settings.amount);
-    applySettingsToParticles();
-    requestAnimationFrame(draw);
-
-    // Toggle the panel using aria-hidden so CSS can animate & layer correctly
+    // --- settings panel open/close ---
     settingsBtn.addEventListener('click', e => {
       e.stopPropagation();
       const shown = settingsPanel.getAttribute('aria-hidden') === 'false';
       settingsPanel.setAttribute('aria-hidden', shown ? 'true' : 'false');
-    });
-
-    closeBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      settingsPanel.setAttribute('aria-hidden', 'true');
     });
 
     document.addEventListener('click', () => {
@@ -785,126 +303,8 @@
     });
     settingsPanel.addEventListener('click', e => e.stopPropagation());
 
-    accentSwatch.addEventListener('click', () => accentPicker.click());
-    accentSwatch.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); accentPicker.click(); }
-    });
-
-    accentPicker.addEventListener('input', (e) => {
-      const v = e.target.value;
-      settings.accentColor = v;
-      updateSwatch(v);
-      setAccentColor(v);
-      // ensure glow color reflects new accent
-      applyGlowScale(settings.glowScale);
-      saveSettings();
-    });
-
-    function applyViewMode(){
-      gridEl.classList.toggle('list-view', settings.viewMode === 'list');
-    }
-    applyViewMode();
-
-    viewModeRadios.forEach(r => {
-      r.addEventListener('change', e => {
-        if(!e.target.checked) return;
-        settings.viewMode = e.target.value;
-        saveSettings();
-        applyViewMode();
-      });
-    });
-
-    styleRadios.forEach(r => {
-      r.addEventListener('change', e => {
-        if(!e.target.checked) return;
-        settings.style = e.target.value;
-        applySettingsToParticles();
-        saveSettings();
-      });
-    });
-
-    amountRange.addEventListener('input', e => {
-      const v = parseInt(e.target.value, 10);
-      settings.amount = v;
-      amountLabel.textContent = v;
-      updateAmount(v);
-      saveSettings();
-    });
-
-    sizeRange.addEventListener('input', e => {
-      const v = parseFloat(e.target.value);
-      settings.size = v;
-      sizeLabel.textContent = v.toFixed(1);
-      applySettingsToParticles();
-      saveSettings();
-    });
-
-    speedRange.addEventListener('input', e => {
-      const v = parseFloat(e.target.value);
-      settings.speed = v;
-      speedLabel.textContent = parseFloat(v).toFixed(2);
-      for(const p of particles){
-        const angle = Math.atan2(p.dy, p.dx) || (Math.random()*Math.PI*2);
-        const sp = Math.max(0.001, rand(0, v));
-        p.dx = Math.cos(angle) * sp;
-        p.dy = Math.sin(angle) * sp;
-      }
-      saveSettings();
-    });
-
-    opacityRange.addEventListener('input', e => {
-      const v = parseFloat(e.target.value);
-      settings.opacity = v;
-      opacityLabel.textContent = parseFloat(v).toFixed(2);
-      for(const p of particles) p.baseAlpha = v;
-      saveSettings();
-    });
-
-    function toggleCheckboxEl(el) {
-      const newState = !el.classList.contains('on');
-      el.classList.toggle('on', newState);
-      el.setAttribute('aria-checked', String(newState));
-      return newState;
-    }
-    connectCheckbox.addEventListener('click', () => {
-      const val = toggleCheckboxEl(connectCheckbox);
-      settings.connect = val;
-      saveSettings();
-    });
-    connectCheckbox.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        const val = toggleCheckboxEl(connectCheckbox);
-        settings.connect = val;
-        saveSettings();
-      }
-    });
-
-    resetBtn.addEventListener('click', e => {
-      e.stopPropagation();
-      resetToDefaults();
-    });
-
-    glowRange.addEventListener('input', (e) => {
-      const v = parseFloat(e.target.value);
-      const clamped = Math.min(3, Math.max(0, v));
-      settings.glowScale = clamped;
-      glowLabel.textContent = parseFloat(clamped).toFixed(2);
-      applyGlowScale(clamped);
-      saveSettings();
-    });
-
-    amountLabel.textContent = settings.amount;
-    updateAmount(settings.amount);
-    setRadioValue('viewMode', settings.viewMode);
-    applyViewMode();
-
-    connectCheckbox.classList.toggle('on', !!settings.connect);
-    connectCheckbox.setAttribute('aria-checked', String(!!settings.connect));
-
     // --- tiles + series menu ---
-    const TILES_PATH='assets/tiles.txt',
-          searchInput=document.getElementById('searchInput');
+    const TILES_PATH='assets/tiles.txt';
     let allGames=[];
     async function loadDataUri(path){
       const txt=await fetch(path).then(r=>r.text());
@@ -924,7 +324,6 @@
       for(const g of list){
         const tile=document.createElement('div');
         tile.className='game-tile';
-        tile.style.position = 'relative';
         let uri = '';
         try { uri = await loadDataUri(g.img); } catch(e){ uri = ''; }
         tile.innerHTML=`
@@ -953,6 +352,8 @@
             e.stopPropagation();
             menu.classList.remove('show');
           });
+          // clicks on empty space inside the menu shouldn't reach the tile and toggle it
+          menu.addEventListener('click',e=>e.stopPropagation());
           tile.appendChild(menu);
           tile.addEventListener('click',e=>{
             e.stopPropagation();
@@ -969,25 +370,6 @@
     searchInput.addEventListener('input',e=>{
       const q=e.target.value.trim().toLowerCase();
       renderTiles(q ? allGames.filter(g=>g.title.toLowerCase().startsWith(q)) : allGames);
-    });
-
-    const savedAccent = localStorage.getItem('accentColor');
-    if(savedAccent){
-      settings.accentColor = savedAccent;
-      setAccentColor(savedAccent);
-      updateSwatch(savedAccent);
-      applyGlowScale(settings.glowScale);
-      accentPicker.value = savedAccent;
-    }
-
-    accentPicker.addEventListener('change', e=>{
-      const v = e.target.value;
-      settings.accentColor = v;
-      setAccentColor(v);
-      updateSwatch(v);
-      localStorage.setItem('accentColor', v);
-      saveSettings();
-      applyGlowScale(settings.glowScale);
     });
 
     loadTiles();
