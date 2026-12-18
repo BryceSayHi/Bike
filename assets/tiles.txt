@@ -16,7 +16,7 @@
   },
   {
     "title": "Fancade",
-    "info": "ports of fancade games",
+    "info": "ports",
     "img": "assets/images/3.txt",
     "series": [
       { "title": "Drive Mad", "href": "assets/bungalow/drive-mad/index.html" },
