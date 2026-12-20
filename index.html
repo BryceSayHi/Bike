@@ -28,7 +28,6 @@
     }
 
     @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
 
     html.no-anim *, html.no-anim *::before, html.no-anim *::after {
       animation: none !important;
@@ -54,7 +53,7 @@
     .search-bar {
       margin-left:auto; width:240px;
       padding:.5rem 1rem; background:#1f1f1f;
-      border:1px solid var(--accent); border-radius:8px;
+      border:1px solid transparent; border-radius:8px;
       color:white; outline:none;
       transition:background .2s;
     }
@@ -78,8 +77,9 @@
 
     .settings-panel {
       position:fixed; top:60px; right:20px;
-      background:#1a1a1a; border:1px solid var(--accent);
+      background:#1a1a1a;
       border-radius:8px; padding:1rem; display:none;
+      box-shadow:0 12px 32px rgba(0,0,0,0.5);
       z-index:20001;
       min-width:320px;
       transform-origin: top right;
@@ -96,7 +96,7 @@
     .radio-group { display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center; }
     .radio-group label {
       padding:.35rem .75rem; border-radius:8px; font-size:.85rem; cursor:pointer;
-      background:rgba(255,255,255,0.05); border:1px solid var(--accent);
+      background:rgba(255,255,255,0.05); border:1px solid transparent;
       display:inline-flex; align-items:center; justify-content:center;
       transition:border-color .2s;
     }
@@ -108,7 +108,7 @@
       flex-shrink:0;
       width:44px; height:22px;
       background:rgba(255,255,255,0.06);
-      border:1px solid var(--accent);
+      border:1px solid transparent;
       border-radius:12px; position:relative; cursor:pointer;
       transition:background .15s ease;
     }
@@ -163,72 +163,72 @@
 
     .game-tile {
       position:relative; background:rgba(255,255,255,0.05);
-      border:1px solid var(--accent); border-radius:16px;
+      border-radius:16px;
       overflow:hidden; backdrop-filter:blur(6px);
       animation:fadeInUp .6s ease;
-      cursor:pointer; transition:border-color .3s;
+      cursor:pointer;
       display:flex; flex-direction:column;
     }
-    .game-tile:hover { border-color:#fff; }
+    .game-tile::after {
+      content:''; position:absolute; inset:0;
+      border:1px solid transparent; border-radius:inherit;
+      pointer-events:none; transition:border-color .3s;
+    }
+    .game-tile:hover::after { border-color:#fff; }
     .game-image { width:100%; aspect-ratio:16/9; object-fit:cover; flex-shrink:0; }
     .game-content { padding:1rem; flex:1; }
     .game-title { font-size:1.3rem; color:var(--accent); margin-bottom:.25rem; }
     .game-info { font-size:.9rem; color:#ccc; margin-bottom:.5rem; }
 
-    .game-tile.image-only .game-content { visibility:hidden; }
+    .series-dialog {
+      margin:auto; border:0; width:min(460px, calc(100vw - 2rem)); max-height:min(80vh, 640px);
+      background:#161616; color:#fff; border-radius:16px; overflow:hidden;
+      box-shadow:0 24px 64px rgba(0,0,0,0.6);
+    }
+    .series-dialog[open] { display:flex; flex-direction:column; animation:fadeInUp .18s ease both; }
+    .series-dialog::backdrop { background:rgba(0,0,0,0.65); backdrop-filter:blur(3px); }
 
-    .series-menu {
-      position:absolute;
-      inset:0;
-      background:#161616;
-      border-radius:inherit;
-      display:none; flex-direction:column;
-      animation:slideDown .16s ease;
-      z-index:120;
-      padding:1rem;
-      overflow:hidden;
-      cursor:default;
-    }
-    .series-menu.show { display:flex; }
-    .series-menu h3 {
-      margin:0; padding-bottom:.6rem;
-      display:flex; align-items:center; gap:.6rem;
-      color:var(--accent); font-size:1.1rem;
-      border-bottom:1px solid rgba(255,255,255,0.1);
-    }
-    .series-menu .back-arrow {
-      cursor:pointer; color:#ccc; transition:color .2s;
-    }
-    .series-menu .back-arrow:hover { color:var(--accent); }
+    .series-head { position:relative; flex:0 0 auto; height:150px; padding:1rem 1.25rem; display:flex; align-items:flex-end; background:#1f1f1f; }
+    .series-cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .series-head::after { content:''; position:absolute; inset:0; background:linear-gradient(to top, #161616, rgba(22,22,22,0.55) 45%, rgba(22,22,22,0)); }
+    .series-head-text { position:relative; z-index:1; }
+    .series-head h2 { font-size:1.5rem; line-height:1.15; text-shadow:0 2px 12px rgba(0,0,0,0.6); }
+    .series-head p { margin-top:.25rem; font-size:.9rem; color:var(--muted); }
 
-    .series-menu .list {
-      flex:1; overflow-y:auto; padding-top:.75rem;
-      scrollbar-width: thin; scrollbar-color: var(--accent) transparent;
-      display:flex; flex-direction:column; gap:8px;
+    .series-close {
+      position:absolute; top:.65rem; right:.65rem; z-index:2; width:32px; height:32px;
+      display:grid; place-items:center; border:none; border-radius:50%;
+      background:rgba(0,0,0,0.5); color:#fff; cursor:pointer; transition:background .15s;
     }
-    .series-menu .list::-webkit-scrollbar { width: 6px; }
-    .series-menu .list::-webkit-scrollbar-track { background: transparent; }
-    .series-menu .list::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 6px; }
+    .series-close:hover { background:var(--accent); }
+    .series-close:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+    .series-close svg { width:14px; height:14px; }
 
-    .series-menu .item {
-      flex-shrink:0;
-      display:flex; align-items:center; justify-content:space-between; gap:.5rem;
-      padding:.6rem .8rem;
-      background:rgba(255,255,255,0.05);
-      border:1px solid var(--accent);
-      border-radius:10px;
-      color:#eee; font-size:.95rem;
-      cursor:pointer;
-      transition:border-color .2s;
+    .series-list {
+      list-style:none; flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+      padding:.25rem .6rem .75rem; scrollbar-width:thin; scrollbar-color:var(--accent) transparent;
     }
-    .series-menu .item::after { content:'›'; color:#888; font-size:1.2rem; line-height:1; transition:color .2s; }
-    .series-menu .item:hover { border-color:#fff; }
-    .series-menu .item:hover::after { color:#fff; }
+    .series-list::-webkit-scrollbar { width:6px; }
+    .series-list::-webkit-scrollbar-track { background:transparent; }
+    .series-list::-webkit-scrollbar-thumb { background:var(--accent); border-radius:6px; }
+    .series-list a {
+      display:flex; align-items:center; justify-content:space-between; gap:1rem;
+      padding:.8rem .9rem; border-radius:10px; color:#eee; text-decoration:none;
+      transition:background .15s;
+    }
+    .series-list a::after {
+      content:''; flex:0 0 auto; width:7px; height:7px;
+      border-top:2px solid #888; border-right:2px solid #888;
+      transform:rotate(45deg); transition:border-color .15s;
+    }
+    .series-list a:hover, .series-list a:focus-visible { background:rgba(255,255,255,0.07); color:#fff; }
+    .series-list a:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+    .series-list a:hover::after, .series-list a:focus-visible::after { border-color:var(--accent); }
   </style>
 </head>
 <body>
   <div class="navbar">
-    <h1><a href="./a/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.85</a></h1>
+    <h1><a href="./a/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.86</a></h1>
     <input id="searchInput" class="search-bar" placeholder="Search by title…">
     <button id="settingsBtn" class="settings-btn" aria-label="Settings" title="Settings"></button>
   </div>
@@ -245,26 +245,34 @@
       <div class="control-label">Disable animations</div>
       <div id="animSwitch" class="switch" role="switch" aria-checked="false" aria-label="Disable animations" tabindex="0"><div class="knob"></div></div>
     </div>
-    <div class="control-row">
-      <div class="control-label">Image only</div>
-      <div id="imageSwitch" class="switch" role="switch" aria-checked="false" aria-label="Image only" tabindex="0"><div class="knob"></div></div>
-    </div>
   </div>
 
   <div id="gameGrid" class="game-grid"></div>
+
+  <dialog id="seriesDialog" class="series-dialog" aria-labelledby="seriesTitle">
+    <div class="series-head">
+      <img id="seriesCover" class="series-cover" alt="">
+      <div class="series-head-text">
+        <h2 id="seriesTitle"></h2>
+        <p id="seriesCount"></p>
+      </div>
+    </div>
+    <ul id="seriesList" class="series-list"></ul>
+    <button id="seriesClose" class="series-close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </button>
+  </dialog>
 
   <script>
     const settingsBtn = document.getElementById('settingsBtn'),
           settingsPanel = document.getElementById('settingsPanel'),
           viewModeRadios = document.querySelectorAll('input[name="viewMode"]'),
           animSwitch = document.getElementById('animSwitch'),
-          imageSwitch = document.getElementById('imageSwitch'),
           searchInput = document.getElementById('searchInput'),
           gridEl = document.getElementById('gameGrid');
 
     const VIEW_KEY = 'viewMode';
     const ANIM_KEY = 'noAnimations';
-    const IMAGE_KEY = 'imageOnly';
     const LEGACY_KEY = 'particlesSettingsV1';
 
     function loadFlag(key){
@@ -285,7 +293,6 @@
       }
     } catch (e) {}
     let noAnimations = loadFlag(ANIM_KEY);
-    let imageOnly = loadFlag(IMAGE_KEY);
 
     function applyViewMode(){
       gridEl.classList.toggle('list-view', viewMode === 'list');
@@ -326,11 +333,6 @@
       saveFlag(ANIM_KEY, v);
       applyAnimations();
     });
-    setupSwitch(imageSwitch, imageOnly, v => {
-      imageOnly = v;
-      saveFlag(IMAGE_KEY, v);
-      renderTiles(currentList());
-    });
 
     const GEAR_SVG = `
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="width:20px;height:20px;">
@@ -364,9 +366,29 @@
 
     document.addEventListener('click', () => {
       settingsPanel.setAttribute('aria-hidden', 'true');
-      document.querySelectorAll('.series-menu.show').forEach(m=>m.classList.remove('show'));
     });
     settingsPanel.addEventListener('click', e => e.stopPropagation());
+
+    const seriesDialog = document.getElementById('seriesDialog'),
+          seriesCover = document.getElementById('seriesCover'),
+          seriesList = document.getElementById('seriesList');
+
+    function openSeries(game, imgUri, title){
+      document.getElementById('seriesTitle').textContent = title;
+      document.getElementById('seriesCount').textContent = game.series.length + ' in this series';
+      seriesCover.hidden = !imgUri;
+      if(imgUri) seriesCover.src = imgUri;
+      seriesList.replaceChildren(...game.series.map(s => {
+        const li = document.createElement('li'), a = document.createElement('a');
+        a.href = s.href; a.textContent = s.title;
+        li.appendChild(a);
+        return li;
+      }));
+      seriesDialog.showModal();
+      seriesList.scrollTop = 0;
+    }
+    document.getElementById('seriesClose').addEventListener('click', () => seriesDialog.close());
+    seriesDialog.addEventListener('click', e => { if(e.target === seriesDialog) seriesDialog.close(); });
 
     const TILES_PATH='a/0.txt';
     let allGames=[];
@@ -400,41 +422,15 @@
         let uri = '';
         try { uri = await loadDataUri(g.img); } catch(e){ uri = ''; }
         if(myId !== renderId) return;
-        if(imageOnly) tile.classList.add('image-only');
         tile.innerHTML=`
           <img class="game-image" src="${uri}" alt="${g.title}">
-          <div class="game-content"${imageOnly ? ' aria-hidden="true"' : ''}>
+          <div class="game-content">
             <h2 class="game-title">${g.title}</h2>
             <p class="game-info">${g.info}</p>
           </div>`;
 
         if(g.series&&g.series.length){
-          const menu=document.createElement('div');
-          menu.className='series-menu';
-          menu.innerHTML=`
-            <h3><span class="back-arrow" title="Back">←</span>Series</h3>
-            <div class="list"></div>`;
-          const listDiv=menu.querySelector('.list');
-          g.series.forEach(s=>{
-            const item=document.createElement('div');
-            item.className='item'; item.textContent=s.title;
-            item.addEventListener('click',e=>{
-              e.stopPropagation();
-              window.location.href=s.href;
-            });
-            listDiv.appendChild(item);
-          });
-          menu.querySelector('.back-arrow').addEventListener('click',e=>{
-            e.stopPropagation();
-            menu.classList.remove('show');
-          });
-          menu.addEventListener('click',e=>e.stopPropagation());
-          tile.appendChild(menu);
-          tile.addEventListener('click',e=>{
-            e.stopPropagation();
-            document.querySelectorAll('.series-menu.show').forEach(m=>m.classList.remove('show'));
-            menu.classList.toggle('show');
-          });
+          tile.addEventListener('click',()=>openSeries(g, uri, tile.querySelector('.game-title').textContent));
         } else {
           tile.addEventListener('click',()=>window.location.href=g.href);
         }
