@@ -164,18 +164,13 @@
 
     .game-tile {
       position:relative; background:rgba(255,255,255,0.05);
-      border-radius:16px;
-      overflow:hidden; backdrop-filter:blur(6px);
+      border:1px solid transparent; border-radius:16px;
+      overflow:hidden;
       animation:fadeInUp .6s ease;
-      cursor:pointer;
+      cursor:pointer; transition:border-color .3s;
       display:flex; flex-direction:column;
     }
-    .game-tile::after {
-      content:''; position:absolute; inset:0;
-      border:1px solid transparent; border-radius:inherit;
-      pointer-events:none; transition:border-color .3s; z-index:130;
-    }
-    .game-tile:hover::after { border-color:#fff; }
+    .game-tile:hover { border-color:#fff; }
     .game-image { width:100%; aspect-ratio:16/9; object-fit:cover; flex-shrink:0; }
     .game-content { padding:1rem; flex:1; }
     .game-title { font-size:1.3rem; color:var(--accent); margin-bottom:.25rem; }
@@ -232,7 +227,7 @@
 </head>
 <body>
   <div class="navbar">
-    <h1><a href="./a/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.87</a></h1>
+    <h1><a href="./a/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.88</a></h1>
     <input id="searchInput" class="search-bar" placeholder="Search by title…">
     <button id="settingsBtn" class="settings-btn" aria-label="Settings" title="Settings"></button>
   </div>
