@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en-us">
 <head>
   <meta charset="utf-8" />
@@ -30,13 +30,11 @@
     @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
     @keyframes slideDown { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
 
-    /* "Disable animations" setting: switches off every animation and transition */
     html.no-anim *, html.no-anim *::before, html.no-anim *::after {
       animation: none !important;
       transition: none !important;
     }
 
-    /* --- NAVBAR --- */
     .navbar {
       display:flex; align-items:center;
       background:rgba(17,17,17,0.9);
@@ -78,7 +76,6 @@
       vertical-align: middle;
     }
 
-    /* --- SETTINGS PANEL --- */
     .settings-panel {
       position:fixed; top:60px; right:20px;
       background:#1a1a1a; border:1px solid var(--accent);
@@ -124,7 +121,6 @@
     .switch.on .knob { left:24px; }
     .switch:focus-visible { outline:2px solid #fff; outline-offset:2px; }
 
-    /* --- TILES --- */
     .game-grid {
       display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr));
       gap:1.5rem; padding:2rem;
@@ -179,11 +175,8 @@
     .game-title { font-size:1.3rem; color:var(--accent); margin-bottom:.25rem; }
     .game-info { font-size:.9rem; color:#ccc; margin-bottom:.5rem; }
 
-    /* Image-only mode: the title and description are not shown, but their space is kept
-       so every tile stays exactly the same size (the series popup covers the whole tile). */
     .game-tile.image-only .game-content { visibility:hidden; }
 
-    /* --- SERIES MENU (same look as the tiles) --- */
     .series-menu {
       position:absolute;
       inset:0;
@@ -234,14 +227,12 @@
   </style>
 </head>
 <body>
-  <!-- NAVBAR -->
   <div class="navbar">
-    <h1><a href="./assets/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.82</a></h1>
+    <h1><a href="./a/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.83</a></h1>
     <input id="searchInput" class="search-bar" placeholder="Search by title…">
     <button id="settingsBtn" class="settings-btn" aria-label="Settings" title="Settings"></button>
   </div>
 
-  <!-- Settings panel -->
   <div id="settingsPanel" class="settings-panel" aria-hidden="true">
     <div class="control-row">
       <div class="control-label">View mode</div>
@@ -271,11 +262,10 @@
           searchInput = document.getElementById('searchInput'),
           gridEl = document.getElementById('gameGrid');
 
-    // --- saved settings ---
     const VIEW_KEY = 'viewMode';
     const ANIM_KEY = 'noAnimations';
     const IMAGE_KEY = 'imageOnly';
-    const LEGACY_KEY = 'particlesSettingsV1'; // older versions stored the view mode in here
+    const LEGACY_KEY = 'particlesSettingsV1';
 
     function loadFlag(key){
       try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
@@ -297,7 +287,6 @@
     let noAnimations = loadFlag(ANIM_KEY);
     let imageOnly = loadFlag(IMAGE_KEY);
 
-    // --- view mode ---
     function applyViewMode(){
       gridEl.classList.toggle('list-view', viewMode === 'list');
       viewModeRadios.forEach(r => { r.checked = (r.value === viewMode); });
@@ -313,7 +302,6 @@
       });
     });
 
-    // --- on/off switches ---
     function setupSwitch(el, initial, onChange){
       const set = v => { el.classList.toggle('on', v); el.setAttribute('aria-checked', String(v)); };
       const toggle = () => {
@@ -344,14 +332,13 @@
       renderTiles(currentList());
     });
 
-    // --- settings button icon ---
     const GEAR_SVG = `
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="width:20px;height:20px;">
         <path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.5.5 0 0 0 13.8 2h-3.6a.5.5 0 0 0-.49.42l-.36 2.54c-.58.24-1.12.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.88a.5.5 0 0 0 .12.64L4.86 11.1c-.04.31-.06.63-.06.94s.02.63.06.94L2.79 15.6a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.6.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.26.27.42.49.42h3.6c.22 0 .44-.16.49-.42l.36-2.54c.58-.24 1.12-.56 1.62-.94l2.39.96c.22.09.48 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/>
       </svg>
     `;
 
-    const SETTINGS_ICON_PATH = 'assets/images/39.txt';
+    const SETTINGS_ICON_PATH = 'a/c/39.txt';
     (async function loadSettingsIconOnce(){
       try {
         const res = await fetch(SETTINGS_ICON_PATH);
@@ -369,7 +356,6 @@
       settingsBtn.style.backgroundImage = 'none';
     })();
 
-    // --- settings panel open/close ---
     settingsBtn.addEventListener('click', e => {
       e.stopPropagation();
       const shown = settingsPanel.getAttribute('aria-hidden') === 'false';
@@ -382,8 +368,7 @@
     });
     settingsPanel.addEventListener('click', e => e.stopPropagation());
 
-    // --- tiles + series menu ---
-    const TILES_PATH='assets/0.txt';
+    const TILES_PATH='a/0.txt';
     let allGames=[];
     let renderId = 0;
 
@@ -414,10 +399,8 @@
 
         let uri = '';
         try { uri = await loadDataUri(g.img); } catch(e){ uri = ''; }
-        if(myId !== renderId) return; // a newer render started while the image loaded
+        if(myId !== renderId) return;
         if(imageOnly) tile.classList.add('image-only');
-        // in image-only mode the title/description are still in the DOM but hidden, which keeps
-        // the tile the same size as in the normal view (the image's alt text names the game)
         tile.innerHTML=`
           <img class="game-image" src="${uri}" alt="${g.title}">
           <div class="game-content"${imageOnly ? ' aria-hidden="true"' : ''}>
@@ -445,7 +428,6 @@
             e.stopPropagation();
             menu.classList.remove('show');
           });
-          // clicks on empty space inside the menu shouldn't reach the tile and toggle it
           menu.addEventListener('click',e=>e.stopPropagation());
           tile.appendChild(menu);
           tile.addEventListener('click',e=>{

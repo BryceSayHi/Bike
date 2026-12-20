@@ -1,0 +1,259 @@
+﻿[
+  {
+    "title": "Eaglercraft",
+    "info": "minecraft web port",
+    "img": "a/c/1.txt",
+    "series": [
+      { "title": "1.12.2 WASM", "href": "a/b/1/1/index.html" },
+      { "title": "1.6.4 Modpack", "href": "a/b/1/2/index.html" }
+    ]
+  },
+  {
+    "title": "Cookie Clicker",
+    "info": "click",
+    "img": "a/c/2.txt",
+    "href": "a/b/2/index.html"
+  },
+  {
+    "title": "Fancade",
+    "info": "ports of fancade games",
+    "img": "a/c/3.txt",
+    "series": [
+      { "title": "Drive Mad", "href": "a/b/3/1/index.html" },
+      { "title": "Monster Tracks", "href": "a/b/3/2/index.html" },
+      { "title": "Stacktris", "href": "a/b/3/3/index.html" },
+      { "title": "Recoil", "href": "a/b/3/4/index.html" },
+      { "title": "Gobble", "href": "a/b/3/5/index.html" }
+    ]
+  },
+  {
+    "title": "Ultrakill Prelude",
+    "info": "judge",
+    "img": "a/c/4.txt",
+    "href": "a/b/4/index.html"
+  },
+  {
+    "title": "Retro Bowl",
+    "info": "feets ball",
+    "img": "a/c/5.txt",
+    "href": "a/b/5/index.html"
+  },
+  {
+    "title": "Hollow Knight",
+    "info": "shaw",
+    "img": "a/c/6.txt",
+    "href": "a/b/6/index.html"
+  },
+  {
+    "title": "PvZ 1",
+    "info": "plant",
+    "img": "a/c/7.txt",
+    "href": "a/b/7/index.html"
+  },
+  {
+    "title": "Tomb of the Mask",
+    "info": "dash",
+    "img": "a/c/8.txt",
+    "href": "a/b/8/index.html"
+  },
+    {
+    "title": "Stickman Hook",
+    "info": "hook",
+    "img": "a/c/9.txt",
+    "href": "a/b/9/index.html"
+  },
+  {
+    "title": "Fireboy & Watergirl",
+    "info": "element",
+    "img": "a/c/10.txt",
+    "series": [
+      { "title": "Fireboy & Watergirl", "href": "a/b/10/1/index.html" },
+      { "title": "Fireboy & Watergirl 2", "href": "a/b/10/2/index.html" },
+      { "title": "Fireboy & Watergirl 3", "href": "a/b/10/3/index.html" },
+      { "title": "Fireboy & Watergirl 4", "href": "a/b/10/4/index.html" }
+    ]
+  },
+  {
+    "title": "Slope",
+    "info": "ball go",
+    "img": "a/c/11.txt",
+    "href": "a/b/11/index.html"
+  },
+  {
+    "title": "Vex",
+    "info": "uhh parkour",
+    "img": "a/c/12.txt",
+    "series": [
+      { "title": "Vex 3", "href": "a/b/12/1/index.html" },
+      { "title": "Vex 4", "href": "a/b/12/2/index.html" },
+      { "title": "Vex 5", "href": "a/b/12/3/index.html" },
+      { "title": "Vex 6", "href": "a/b/12/4/index.html" },
+      { "title": "Vex 7", "href": "a/b/12/5/index.html" }
+    ]
+  },
+  {
+    "title": "Super Mario 64",
+    "info": "web port of mario 64, binds are \"enter, z, x\"",
+    "img": "a/c/13.txt",
+    "href": "a/b/13/index.html"
+  },
+  {
+    "title": "Moto X3M",
+    "info": "bike game",
+    "img": "a/c/14.txt",
+    "series": [
+      { "title": "Moto X3M", "href": "a/b/14/1/index.html" },
+      { "title": "Moto X3M 2", "href": "a/b/14/2/index.html" },
+      { "title": "Moto X3M Winter", "href": "a/b/14/3/index.html" },
+      { "title": "Moto X3M Pool Party", "href": "a/b/14/4/index.html" },
+      { "title": "Moto X3M Spooky Land", "href": "a/b/14/5/index.html" }
+    ]
+  },
+  {
+    "title": "Sonic",
+    "info": "ok die",
+    "img": "a/c/15.txt",
+    "series": [
+      { "title": "Sonic 1", "href": "a/b/15/1/index.html" },
+      { "title": "Sonic 2", "href": "a/b/15/2/index.html" }
+    ]
+  },
+  {
+    "title": "Drift Boss",
+    "info": "drift vro",
+    "img": "a/c/16.txt",
+    "href": "a/b/16/index.html"
+  },
+  {
+    "title": "Balatro",
+    "info": "poker with extra steps",
+    "img": "a/c/17.txt",
+    "href": "a/b/17/index.html"
+  },
+  {
+    "title": "PolyTrack",
+    "info": "uhh car",
+    "img": "a/c/18.txt",
+    "href": "a/b/18/index.html"
+  },
+  {
+    "title": "Hacked 2048",
+    "info": "idk read the title",
+    "img": "a/c/19.txt",
+    "href": "a/b/19/index.html"
+  },
+  {
+    "title": "Monkey Mart",
+    "info": "tycoon",
+    "img": "a/c/20.txt",
+    "href": "a/b/20/index.html"
+  },
+  {
+    "title": "Tunnel Rush",
+    "info": "rush",
+    "img": "a/c/21.txt",
+    "href": "a/b/21/index.html"
+  },
+  {
+    "title": "Eagle Ride",
+    "info": "aids",
+    "img": "a/c/22.txt",
+    "href": "a/b/22/index.html"
+  },
+  {
+    "title": "Bloxorz",
+    "info": "roll",
+    "img": "a/c/23.txt",
+    "href": "a/b/23/index.html"
+  },
+  {
+    "title": "xx142-b2exe",
+    "info": "idfk why this is even here",
+    "img": "a/c/24.txt",
+    "href": "a/b/24/index.html"
+  },
+  {
+    "title": "Hextris",
+    "info": "kinda cool thing ig",
+    "img": "a/c/25.txt",
+    "href": "a/b/25/index.html"
+  },
+  {
+    "title": "Adventure Capitalist",
+    "info": "lemon",
+    "img": "a/c/26.txt",
+    "href": "a/b/26/index.html"
+  },
+    {
+    "title": "Rolling Sky v1.0",
+    "info": "roll 2",
+    "img": "a/c/27.txt",
+    "href": "a/b/27/index.html"
+  },
+  {
+    "title": "Basketball Legends 2020",
+    "info": "lebron",
+    "img": "a/c/28.txt",
+    "href": "a/b/28/index.html"
+  },
+  {
+    "title": "Burrito Bison",
+    "info": "gummy bear",
+    "img": "a/c/29.txt",
+    "href": "a/b/29/index.html"
+  },
+  {
+    "title": "Cannon Basketball 4",
+    "info": "basketball",
+    "img": "a/c/30.txt",
+    "href": "a/b/30/index.html"
+  },
+  {
+    "title": "Dreadhead Parkour",
+    "info": "jump",
+    "img": "a/c/31.txt",
+    "href": "a/b/31/index.html"
+  },
+  {
+    "title": "Drift Hunters",
+    "info": "i like actually hate this game but everybody loves it so idk",
+    "img": "a/c/32.txt",
+    "href": "a/b/32/index.html"
+  },
+  {
+    "title": "Eggy Car",
+    "info": "egg",
+    "img": "a/c/33.txt",
+    "href": "a/b/33/index.html"
+  },
+  {
+    "title": "G-switch3",
+    "info": "geometry dash ball but as a game",
+    "img": "a/c/34.txt",
+    "href": "a/b/34/index.html"
+  },
+  {
+    "title": "Gun Spin",
+    "info": "weapon",
+    "img": "a/c/35.txt",
+    "href": "a/b/35/index.html"
+  },
+  {
+    "title": "Stick Merge",
+    "info": "merge gun",
+    "img": "a/c/36.txt",
+    "href": "a/b/36/index.html"
+  },
+  {
+    "title": "Subway Surfers",
+    "info": "cop",
+    "img": "a/c/37.txt",
+    "href": "a/b/37/index.html"
+  },
+  {
+    "title": "Tiny Fishing",
+    "info": "fish",
+    "img": "a/c/38.txt",
+    "href": "a/b/38/index.html"
+  }
+]
