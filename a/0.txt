@@ -27,8 +27,8 @@
     ]
   },
   {
-    "title": "Ultrakill Prelude",
-    "info": "judge",
+    "title": "Ultrakill",
+    "info": "this port is a little broken so",
     "img": "a/c/4.txt",
     "href": "a/b/4/index.html"
   },
@@ -43,6 +43,12 @@
     "info": "shaw",
     "img": "a/c/6.txt",
     "href": "a/b/6/index.html"
+  },
+  {
+    "title": "Hollow Knight: Silksong",
+    "info": "big pilk monster is chasing me",
+    "img": "a/c/42.txt",
+    "href": "a/b/40/index.html"
   },
   {
     "title": "Run 3",
@@ -90,11 +96,8 @@
     "info": "uhh parkour",
     "img": "a/c/12.txt",
     "series": [
-      { "title": "Vex 3", "href": "a/b/12/1/index.html" },
-      { "title": "Vex 4", "href": "a/b/12/2/index.html" },
-      { "title": "Vex 5", "href": "a/b/12/3/index.html" },
-      { "title": "Vex 6", "href": "a/b/12/4/index.html" },
-      { "title": "Vex 7", "href": "a/b/12/5/index.html" }
+      { "title": "Vex 6", "href": "a/b/12/1/index.html" },
+      { "title": "Vex 7", "href": "a/b/12/2/index.html" }
     ]
   },
   {
@@ -126,7 +129,7 @@
   },
   {
     "title": "Drift Boss",
-    "info": "drift vro",
+    "info": "drift",
     "img": "a/c/16.txt",
     "href": "a/b/16/index.html"
   },
