@@ -227,7 +227,7 @@
 </head>
 <body>
   <div class="navbar">
-    <h1><a href="./a/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.102</a></h1>
+    <h1><a href="./a/index.html" target="_blank" rel="noopener noreferrer">Bike’s Site v1.103</a></h1>
     <input id="searchInput" class="search-bar" placeholder="Search by title…">
     <button id="settingsBtn" class="settings-btn" aria-label="Settings" title="Settings"></button>
   </div>
@@ -377,8 +377,55 @@
       return q ? allGames.filter(g=>g.title.toLowerCase().startsWith(q)) : allGames;
     }
 
+    // Swaps text for a base64 PNG drawn exactly where the browser laid it out
+    const originals = new WeakMap(), widths = new WeakMap();
+    // Random filler with the same word lengths, so copying the page gets nonsense
+    const NOISE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%@?!';
+    const scramble = s => s.replace(/\S/gu, () => NOISE[Math.floor(Math.random() * NOISE.length)]);
+    function textToImage(el){
+      if(!originals.has(el)) originals.set(el, [...el.childNodes]);
+      el.replaceChildren(...originals.get(el));
+      const box = el.getBoundingClientRect();
+      if(!box.width || !box.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(box.width * dpr);
+      canvas.height = Math.ceil(box.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for(let node; (node = walker.nextNode());){
+        const st = getComputedStyle(node.parentElement);
+        ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+        ctx.fillStyle = st.color;
+        for(const m of node.data.matchAll(/\S+/g)){
+          range.setStart(node, m.index);
+          range.setEnd(node, m.index + m[0].length);
+          const r = range.getBoundingClientRect();
+          ctx.fillText(m[0], r.left - box.left, r.top - box.top + ctx.measureText(m[0]).fontBoundingBoxAscent);
+        }
+      }
+      const img = new Image();
+      img.src = canvas.toDataURL();
+      img.alt = scramble(el.textContent);                 // what Ctrl+A / Ctrl+C picks up
+      img.setAttribute('aria-label', el.textContent);     // what screen readers say
+      img.draggable = false;
+      img.style.cssText = `display:block;width:${canvas.width / dpr}px;max-width:100%;height:auto;aspect-ratio:${canvas.width}/${canvas.height}`;
+      el.replaceChildren(img);
+    }
+    // Draws on first layout, redraws on width changes, and catches series menus opening
+    const textObserver = new ResizeObserver(entries => {
+      for(const {target, contentRect} of entries){
+        if(widths.get(target) === contentRect.width) continue;
+        widths.set(target, contentRect.width);
+        if(contentRect.width) target.querySelectorAll(':scope > .as-image').forEach(textToImage);
+      }
+    });
+
     async function renderTiles(list){
       const myId = ++renderId;
+      textObserver.disconnect();
       gridEl.innerHTML='';
       for(const g of list){
         const tile=document.createElement('div');
@@ -388,11 +435,12 @@
         try { uri = await loadDataUri(g.img); } catch(e){ uri = ''; }
         if(myId !== renderId) return;
         tile.innerHTML=`
-          <img class="game-image" src="${uri}" alt="${g.title}">
+          <img class="game-image" src="${uri}" alt="">
           <div class="game-content">
-            <h2 class="game-title">${g.title}</h2>
-            <p class="game-info">${g.info}</p>
+            <h2 class="game-title as-image">${g.title}</h2>
+            <p class="game-info as-image">${g.info}</p>
           </div>`;
+        textObserver.observe(tile.querySelector('.game-content'));
 
         if(g.series&&g.series.length){
           const menu=document.createElement('div');
@@ -403,7 +451,11 @@
           const listDiv=menu.querySelector('.list');
           g.series.forEach(s=>{
             const item=document.createElement('div');
-            item.className='item'; item.textContent=s.title;
+            item.className='item';
+            const label=document.createElement('span');
+            label.className='as-image'; label.textContent=s.title;
+            item.appendChild(label);
+            textObserver.observe(item);
             item.addEventListener('click',e=>{
               e.stopPropagation();
               window.location.href=s.href;
